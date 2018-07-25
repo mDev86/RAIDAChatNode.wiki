@@ -6,7 +6,7 @@ Data transfer will be carried out through **_WebSocket._** The following **_temp
 >```JSON
 >{
 >  "executeFunction": "fun_name",
->  "actId": "Идентификатор сообщения"
+>  "actId": "Идентификатор сообщения",
 >  "data": {
 >     "Certain property set":""
 >     }
@@ -16,7 +16,7 @@ For transmission from the server on the _client_ to use such template:
 >```JSON
 >{
 >  "callFunction": "fun_name_executed",
->  "actId": "Идентификатор сообщения"
+>  "actId": "Идентификатор сообщения",
 >  "success": "true_or_false",
 >  "msgError": "Exception_text",  
 >  "data": {
