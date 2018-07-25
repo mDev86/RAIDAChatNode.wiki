@@ -1,1 +1,5 @@
-Welcome to the RAIDAChatNode wiki!
+### EN
+
+***
+
+### RU
