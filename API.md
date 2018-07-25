@@ -1,36 +1,40 @@
 ## EN
 ***
 ## RU
+Соединение с сервером осуществляется по протоколу **_WebSocket._**
 
-Data transfer will be carried out through **_WebSocket._** The following **_template_** of a line for data transfer on the _server_ is used:
+Шаблон передачи данных от клиента к серверу: 
 >```JSON
 >{
->  "executeFunction": "fun_name",
+>  "executeFunction": "Название вызываемой функции",
 >  "actId": "Идентификатор сообщения",
 >  "data": {
->     "Certain property set":""
+>     "Перечень параметров функции":""
 >     }
 >}
 
-For transmission from the server on the _client_ to use such template:
+Сервер отпвечает на запрос по шаблону:
 >```JSON
 >{
->  "callFunction": "fun_name_executed",
+>  "callFunction": "Название исполненной функции",
 >  "actId": "Идентификатор сообщения",
->  "success": "true_or_false",
->  "msgError": "Exception_text",  
+>  "success": "Успешно или нет выполнилась функция",
+>  "msgError": "Информация об ошибке",  
 >  "data": {
->     "Certain property set":""
+>     "Дополнительные параметры возвращаемые функцией":""
 >     }
 >}
 ---
-**_Description:_** Registration of the new user.\
+### Регистрация
+**_Описание:_** Регистрация нового пользователя на сервере.\
 Идентификация и обращение к польователям чата только по логину, он уникальный
-**_Request to Chat service:_**
+
+**_Запрос к серверу:_**
 
 >```JSON
 >{
 >  "execFun": "Registration",
+>  "actId": "GUID",
 >  "data": {
 >     "login": "String",
 >     "password": "String",
@@ -38,27 +42,30 @@ For transmission from the server on the _client_ to use such template:
 >     "transactionId": "GUID"
 >     } 
 >}
-**_Return from Chat service:_**
 
+**_Ответ от сервера:_**
 >```
 >"data": { }
-**_Possible response errors:_**
 
-1. This login already exists
+**_Возможные ошибки:_**
+1. Пользователь с таким логином уже существует
 ---
 
-**_Description:_** Authorization of the user in a chat.\
-**_Request to Chat service:_**
+### Авторизация
+
+**_Описание:_** Авторизация пользователя в чате.\
+**_Запрос к серверу:_**
 
 >```JSON
 >{
 >  "execFun": "Authorization",
+>  "actId": "GUID",
 >  "data": {
 >     "login": "String",
 >     "password": "String"
 >     } 
 >}
-**_Return from Chat service:_**
+**_Ответ от сервера:_**
 
 >```
 >"data": {
@@ -66,19 +73,23 @@ For transmission from the server on the _client_ to use such template:
 >     "login": "String",
 >     "img": "String"
 >}
-**_Possible response errors:_**
+**_Возможные ошибки:_**
 
-1. Invalid login or AN.
+1. Invalid login or AN. - Неправильный логин или пароль
 ---
 
-**_Description:_** Creation of new group.\
-Диалог может быть на несколько человек или один-на один. За это отвечает флаг oneToOne: True - может состоять только 2 человека и всё. False - любое количество людей, в такой диалог есть возможность добавлять новых участников.
-Если oneToOne = True, то поле name - есть логин пользователя с которым создаётся диалог.
+### Создание диалога
+
+**_Описание:_** Создаёт новый диалог(группу).\
+Диалог может быть на несколько человек(групповой) или один-на один(приватный). За это отвечает флаг _oneToOne_: True - может состоять только 2 человека и всё. False - любое количество людей, в такой диалог есть возможность добавлять новых участников.
+Если oneToOne = True, то поле name - это логин пользователя с которым создаётся диалог.
 Если oneToOne = False, то поле name - название создаваемого диалога.
-**_Request to Chat service:_**
+
+**_Запрос к серверу:_**
 >```JSON
 >{
 >  "execFun": "CreateDialog",
+>  "actId": "GUID",
 >  "data": {
 >     "name": "String",
 >     "publicId": " GUID",
@@ -87,35 +98,39 @@ For transmission from the server on the _client_ to use such template:
 >     }
 >}
 
-**_Return from Chat service:_**
+**_Ответ от сервера:_**
 >```
 >"data": {
 >     "id": "GUID",
 >     "name": "String",
 >     "oneToOne": "Boolean" 
 >}
-**_Possible response errors:_**
+**_Возможные ошибки:_**
 
-1. Change the publicId
-1. This dialog exists
-1. User is not found
+1. Change the publicId - Диалог с таким ID уже существует, необходимо изменить параметр publicId
+1. This dialog exists  - Такой диалог уже создан
+1. User is not found   - Пользователя с которым пытаются начать диалог не существует в бд
 
 ---
-**_Description:_** Adding of the user to group. \
-**_Request to Chat service:_**
+
+## Добавление пользователя в диалог
+
+**_Описание:_** Добавляет нового пользователя к открытому диалогу. \
+**_Запрос к серверу:_**
 
 >```JSON
 >{
 >  "execFun": "AddMemberInGroup",
+>  "actId": "GUID",
 >  "data": {
 >     "memberLogin": "String",     
 >     "groupId": "GUID",
 >     "transactionId": " GUID"
 >     }
 >}
-**_Return from Chat service:_**
+**_Ответ от сервера:_**
 >```
->For owner:
+>Для того, кто делал запрос:
 >"data": { 
 >    "itself": "Boolean", (constant - true)
 >    "newUser": {
@@ -127,8 +142,9 @@ For transmission from the server on the _client_ to use such template:
 >    "groupId": "GUID"
 >}
 >
->For other users:
+>Отправляется пользователю, которого добавили:
 >"callFunction": "AddMemberInGroup",
+>"actId": "GUID", (constant - 0000000000000000)
 >"data": {
 >    "id": "GUID",
 >    "name": "String", 
@@ -143,44 +159,56 @@ For transmission from the server on the _client_ to use such template:
 >      "online": "Boolean",
 >    }
 >}
-**_Possible response errors:_**
+**_Возможные ошибки:_**
 
-1. User is not found
-1. Group is not found
-1. This user already consists in this group 
-1. This group is closed
+1. User is not found - Пользователь которого добавляют не зарегистрирован
+1. Group is not found - Диалог в который пытаются добавить не существует или является приватным или закрытым
+1. This user already consists in this group - Пользователь, которого пытаются добавить в диалог уже состоит в нем
+1. This group is closed - Диалог в который пытаются добавить пользователя является закрытым _(описание ниже)_
 
 ---
-**_Description:_** Change status dialog to private or not private. \
-**_Request to Chat service:_**
+
+## Закрытие(Открытие) диалога
+
+**_Description:_** Меняет статус диалога на открытый или закрытый. \
+В закрытый диалог запрещается приглашать новых пользоватлей.
+Изменять данный статус может только владелец(создатель) диалога 
+
+**_Запрос к серверу:_**
 
 >```JSON
 >{
 >  "execFun": "SetDialogPrivate",
+>  "actId": "GUID",
 >  "data": { 
 >     "publicId": "GUID",
 >     "privated": " Boolean"
 >     }
 >}
-**_Return from Chat service:_**
+**_Ответ от сервера:_**
 >```
->For owner:
+>Для всех членов диалога:
 >"data": { 
 >   "dialogId": "GUID",
 >   "privated": "Boolean"
 >}
 
-**_Possible response errors:_**
+**_Возможные ошибки:_**
 
-1. This dialog not found or you not owner
+1. This dialog not found or you not owner - Диалог не существует или вы не являетесь его владельцем(создателем)
 ---
 
-**_Description:_** Sending message for the server.\
-**_Request to Chat service:_**
+## Отправка сообщения
+
+**_Описание:_** Отправляет сообщение на сервер.\
+_Рекомендуется использовать алгоритм разделения секрета Шамира_
+
+**_Запрос к серверу:_**
 
 >```JSON
 >{
 >  "execFun": "SendMsg",
+>  "actId": "GUID",
 >  "data": {
 >     "dialogId": "GUID",   
 >     "textMsg": "String",
@@ -191,7 +219,7 @@ For transmission from the server on the _client_ to use such template:
 >     "deathDate": "Long"
 >     }
 >}
-**_Properties:_**
+**_Параметры:_**
 - *dialogId* - Id диалога
 - *textMsg* - Непосредственно текст сообщения
 - *guidMsg* - Уникальный идентификатор сообщения 
@@ -199,8 +227,9 @@ For transmission from the server on the _client_ to use such template:
 - *totalFrg* - Общее число частей на которое было разбито сообщение
 - *deathDate* - Время по истечении которого сообщение будет не доступно
 >
-**_Return from Chat service:_**
+**_Ответ от сервера:_**
 >```
+>Ответ отправляется всем членам диалога
 >"data": {
 >    "dialogId": "GUID",
 >    "groupName": "String",
@@ -219,33 +248,43 @@ For transmission from the server on the _client_ to use such template:
 >       "senderLogin": "String",
 >     }]
 >}
-**_Possible response errors:_**
+**_Возможные ошибки:_**
 >
-1. Dialog is not found
+1. Dialog is not found - Диалог не найден
 
 ---
-**_Description:_** Request for getting messages from the server.\
-**_Request to Chat service:_**
+## Получение диалога
+
+**_Описание:_** Возвращает список диалогов содержащих запрошенное количество сообщений.\
+**_Запрос к серверу:_**
 
 >```JSON
+> Запрашивает все диалоги в которых состоит пользователь
 >{
 >  "execFun": "getDialogs",
+>  "actId": "GUID",
 >  "data": {
 >    "msgCount": "Integer"
 >  }
 >}
-OR
+ИЛИ
 >```JSON
+> Запрашивает сообщения по конкретному диалогу
 >{
 >  "execFun": "getMsg",
+>  "actId": "GUID",
 >  "data": {
 >    "dialogId": "GUID",
 >    "msgCount": "Integer",
 >    "offset": "Integer"
 >  }
 >}
+**_Параметры:_**
+- *msgCount* - Количество возвращаемых сообщений для одного диалога
+- *dialogId* - ИД диалога сообщения которого необходимо получить
+- *offset* - Количество первых сообщений, которые будут пропущены
 
-**_Return from Chat service:_**
+**_Ответ от сервера:_**
 >```
 >"data": [
 >   {
@@ -270,15 +309,19 @@ OR
 >]
 
 ---
-**_Description:_** Get information about login user. \
-**_Request to Chat service:_**
+
+## Информация о пользователе
+
+**_Описание:_** Возвращает доступную информацию о ползователе. \
+**_Запрос к серверу:_**
 
 >```JSON
 >{
 >  "execFun": "GetUserInfo",
+>  "actId": "GUID",
 >  "data": { }
 >}
-**_Return from Chat service:_**
+**_Ответ от сервера:_**
 >```
 >"data": { 
 >   "login": "String",
@@ -288,12 +331,16 @@ OR
 >}
 
 ---
-**_Description:_** Change information about user. \
-**_Request to Chat service:_**
+## Изменение информации о пользователе + Смена пароля
+
+**_Описание:_** Изменяет информацию о пользователе. \
+Для смены пароля указать параметр _changePass_ = *True*
+**_Запрос к серверу:_**
 
 >```JSON
 >{
 >  "execFun": "ChangeUserInfo",
+>  "actId": "GUID",
 >  "data": {
 >    "name":"String",
 >    "photo":"String",
@@ -303,7 +350,7 @@ OR
 >    "newPass":"String"
 >  }
 >}
-**_Return from Chat service:_**
+**_Ответ от сервера:_**
 >```
 >"data": { 
 >   "itself": "Boolean",
@@ -316,33 +363,41 @@ OR
 >}
 
 ---
-**_Description:_** Отменить изменение в базе. Данное действие возможно в течении 60 секунд, потом транзакция блокируется. Пока не работает\
-**_Request to Chat service:_**
+
+## Отмена функции
+
+**_Описание:_** Отменить изменение в базе. Данное действие возможно в течении определенного времени(Параметр конфигурации TransactionRollback) и только пользователю, который совершил данное действие. По истечению времени транзакция блокируется.\
+**_Запрос к серверу:_**
 
 >```JSON
 >{
 >  "execFun": "RollbackTransaction",
+>  "actId": "GUID",
 >  "data": {
 >      "transactionId": "GUID"
 >    }
 >}
 
-**_Return from Chat service:_**
+**_Ответ от сервера:_**
 >```
 >"data": { }
-**_Possible response errors:_**
+**_Возможные ошибки:_**
 >
-1. This transaction is not found
-1. You not owner for this transaction
-1. This transaction is blocked
+1. This transaction is not found - Такой транзакции не существует
+1. You not owner for this transaction - Не вы совершали данное действие
+1. This transaction is blocked - Транзакция заблокирована (истекло время). Данное действие отменить уже невозможно
 
 ---
-**_Description:_** Creation new organization.\
+
+## Создание организации
+
+**_Описание:_** Создает новую организацию. **!!НИКАК НЕ ИСПОЛЬЗУЕТСЯ!!**\
    
-   **_Request to Chat service:_**
+   **_Запрос к серверу:_**
    >```JSON
    >{
    >  "execFun": "OrganizationCreate",
+   >  "actId": "GUID",
    >  "data": {
    >     "publicId": " GUID",
    >     "name": "String",
@@ -350,7 +405,7 @@ OR
    >     }
    >}
    
-   **_Return from Chat service:_**
+   **_Ответ от сервера:_**
    >```
    >"data": {
    >    "publicId": "GUID",
@@ -362,9 +417,12 @@ OR
    1. You a have already organization
    
    ---
-   **_Description:_** Creation new member in organization.\
+
+   ## Добавление пользователя к организации 
+
+   **_Описание:_** Добавляет пользователя к органазации **!!НИКАК НЕ ИСПОЛЬЗУЕТСЯ!!**.\
    
-   **_Request to Chat service:_**
+   **_Запрос к серверу:_**
    >```JSON
    >{
    >  "execFun": "OrganizationAddMember",
@@ -376,7 +434,7 @@ OR
    >     }
    >}
    
-   **_Return from Chat service:_**
+   **_Ответ от сервера:_**
    >```
    >"data": {
    >    "login": "String",
@@ -389,12 +447,13 @@ OR
    
    ---
    
-##EXAMPLES
+## Пример
 
-Sample Request to Chat service for registration new user
+Запрос на регистрацию пользователя
 >```JSON
 >{
 >  "execFun": "Registration",
+>  "actId": "99ab7bf3bef54f77b35ce9b5ee8f8261",
 >  "data": {
 >     "login": "myLogin",
 >     "password": "99ab7bf3bef54f77b35ce8b5ee8f8260",
@@ -402,34 +461,40 @@ Sample Request to Chat service for registration new user
 >     "transactionId": "50b411ceab24adeb0539de62100646c0"
 >     } 
 >}
-Sample Return from Chat service is success
+Ответ от сервера:
 >```JSON
+>Регистрация прошла успешно 
 >{
 >  "callFunction":"registration",
+>  "actId": "99ab7bf3bef54f77b35ce9b5ee8f8261",
 >  "success":true,
 >  "msgError":"",
 >  "data":{}
 >}
-Sample Return from Chat service is error if user login already exists
 >```JSON
+>Ошибка регистрации, если пользователь с таким логином уже существует
 >{
 >  "callFunction":"registration",
+>  "actId": "99ab7bf3bef54f77b35ce9b5ee8f8261",
 >  "success":false,
 >  "msgError":"This login already exists",
 >  "data":{}
 >}
 
-Sample Request to Chat service for get all user messages
+Запрос на получение диалогов с сообщениями
 >```JSON
 >{
->  "execFun": "getMsg",
->  "data": { }
+>  "execFun": "getDialogs",
+>  "actId": "99ab7bf3bef54f77b35ce9b5ee8f8262",
+>  "data": {
+>    "msgCount": 2
+>  }
 >}
-Sample Return from Chat service is success
-Sample Request to Chat service for get all user messages
+Ответ:
 >```JSON
 >{
 >  "callFunction": "getMsg",
+>  "actId": "99ab7bf3bef54f77b35ce9b5ee8f8262",
 >  "success": true,
 >  "msgError": "",
 >  "data":[
@@ -460,8 +525,8 @@ Sample Request to Chat service for get all user messages
 >  ]
 >}
 
-####Possible errors for all request
-Sample Return from Chat service is error if parameters in "data" have invalid data-type
+#### Общие ошибки 
+Если параметры в блоке `data` имеют неверный тип, не соответствует их количество или ошибка в названии параметра:
 >```JSON
 >{
 >  "callFunction":"registration",
@@ -469,7 +534,7 @@ Sample Return from Chat service is error if parameters in "data" have invalid da
 >  "msgError":"Invalid sending data",
 >  "data":{}
 >}
-Sample Return from Chat service is error if user in not authorized
+Ошибка если пользователь не авторизован. Неавторизованному пользователь доступна только регистрация
 >```JSON
 >{
 >  "callFunction":"getMsg",
@@ -477,7 +542,7 @@ Sample Return from Chat service is error if user in not authorized
 >  "msgError":"You are not authorized. To continue working you need to login.",
 >  "data":{}
 >}
-Sample Return from Chat service is error if attempt was to call a non-existent function
+Если допущена ошибка в названии функции, котору хотят выполнить
 >```JSON
 >{
 >  "callFunction":"getMsgError",
